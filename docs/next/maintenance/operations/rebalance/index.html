@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Open-source columnar streaming storage with sub-second freshness, primary-key tables, Flink integration, and native tiering to Iceberg and Paimon.">
 <meta name="theme-color" content="#102856">
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="40ccde97-65ed-46d8-81f2-fe8a8a31f9d9" data-project-name="Apache Fluss" data-project-color="#06b6d4" data-project-logo="/img/logo/svg/colored_logo_notext.svg" data-modal-title="Ask Apache Fluss AI" data-modal-image="/img/logo/svg/colored_logo_notext.svg" data-modal-disclaimer="This is a custom LLM with access to the [Apache Fluss documentation](https://fluss.apache.org/docs/). Answers may be inaccurate — always verify against the official docs." data-button-hide="true" data-modal-override-open-selector="#navbar-ask-ai-btn" data-consent-required="true" data-user-analytics-cookie-enabled="false"></script><link rel="stylesheet" href="/assets/css/styles.1448fd84.css">
-<script src="/assets/js/runtime~main.9afcf797.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e4e7bf63.js" defer="defer"></script>
 <script src="/assets/js/main.d6ca4133.js" defer="defer"></script>
 </head>
 <body>
@@ -113,7 +113,7 @@ or four leaders per rack in this example.</p>
 <p>Only target-relevant assignment, leader, and ISR changes count as observed progress. Changes involving only replicas that are being removed do not reset either progress timer.</p>
 <p>Both durations must be at least <code>1 ms</code> and fit in a signed 64-bit millisecond value; the task limit must be at least <code>1</code>. Invalid values prevent coordinator initialization. Timeouts are evaluated during periodic reconciliation, so the transition to <code>FAILED</code> can occur after the configured duration has elapsed.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-control-rebalance-speed">4. Control Rebalance Speed<a href="#4-control-rebalance-speed" class="hash-link" aria-label="Direct link to 4. Control Rebalance Speed" title="Direct link to 4. Control Rebalance Speed" translate="no">​</a></h3>
-<p>The coordinator controls rebalance parallelism with <code>coordinator.rebalance.max-inflight-tasks</code>, which limits how many bucket-level rebalance tasks can run at the same time. The default value is <code>1</code>, which keeps rebalance conservative.</p>
+<p>The coordinator controls rebalance parallelism with <code>coordinator.rebalance.max-inflight-tasks</code>, which limits how many bucket-level rebalance tasks can run at the same time. The default value is <code>4</code>.</p>
 <p>Increase the value to speed up rebalance when the cluster has enough network, disk, and TabletServer capacity. Decrease the value to reduce the number of simultaneous bucket movements. The value must be at least <code>1</code>. A new value is used the next time the coordinator admits pending work; lowering it does not cancel tasks that are already running.</p>
 <p>This option can be updated dynamically through cluster configuration updates. See <a class="" href="/docs/next/maintenance/operations/updating-configs/#updating-cluster-configs">Updating Cluster Configs</a> for the Java and Flink SQL APIs.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="5-cancel-rebalance-if-needed">5. Cancel Rebalance (If Needed)<a href="#5-cancel-rebalance-if-needed" class="hash-link" aria-label="Direct link to 5. Cancel Rebalance (If Needed)" title="Direct link to 5. Cancel Rebalance (If Needed)" translate="no">​</a></h3>

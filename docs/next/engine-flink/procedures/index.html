@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Open-source columnar streaming storage with sub-second freshness, primary-key tables, Flink integration, and native tiering to Iceberg and Paimon.">
 <meta name="theme-color" content="#102856">
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="40ccde97-65ed-46d8-81f2-fe8a8a31f9d9" data-project-name="Apache Fluss" data-project-color="#06b6d4" data-project-logo="/img/logo/svg/colored_logo_notext.svg" data-modal-title="Ask Apache Fluss AI" data-modal-image="/img/logo/svg/colored_logo_notext.svg" data-modal-disclaimer="This is a custom LLM with access to the [Apache Fluss documentation](https://fluss.apache.org/docs/). Answers may be inaccurate — always verify against the official docs." data-button-hide="true" data-modal-override-open-selector="#navbar-ask-ai-btn" data-consent-required="true" data-user-analytics-cookie-enabled="false"></script><link rel="stylesheet" href="/assets/css/styles.1448fd84.css">
-<script src="/assets/js/runtime~main.106b2f26.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a3a7af6e.js" defer="defer"></script>
 <script src="/assets/js/main.d6ca4133.js" defer="defer"></script>
 </head>
 <body>
@@ -297,10 +297,10 @@ two-rack example.</p>
 <ul>
 <li class=""><code>rebalanceId</code> (optional): The rebalance ID to query. If omitted, returns the progress of the most recent rebalance operation. The rebalance ID is returned when calling the <code>rebalance</code> procedure.</li>
 </ul>
-<p><strong>Returns:</strong> An array of strings containing:</p>
+<p><strong>Returns:</strong> At most one row with the following columns:</p>
 <ul>
-<li class="">Rebalance ID: The unique identifier of the rebalance operation</li>
-<li class="">Rebalance total status: The overall status of the rebalance. Possible values are:<!-- -->
+<li class=""><code>rebalance_id</code>: The unique identifier of the rebalance operation</li>
+<li class=""><code>rebalance_status</code>: The overall status of the rebalance. Possible values are:<!-- -->
 <ul>
 <li class=""><code>NOT_STARTED</code>: The rebalance has been created but not yet started</li>
 <li class=""><code>REBALANCING</code>: The rebalance is currently in progress</li>
@@ -309,10 +309,12 @@ two-rack example.</p>
 <li class=""><code>CANCELED</code>: The rebalance has been canceled</li>
 </ul>
 </li>
-<li class="">Rebalance progress: The completion percentage (e.g., <code>75.5%</code>)</li>
-<li class="">Rebalance detail progress for bucket: Detailed progress information for each bucket being moved</li>
+<li class=""><code>rebalance_progress</code>: The completion percentage (e.g., <code>75.5%</code>)</li>
+<li class=""><code>rebalance_plan</code>: Detailed progress information for each bucket being moved, as JSON</li>
+<li class=""><code>started_at</code>: The time the rebalance was started, rendered in the session time zone (set <code>table.local-time-zone</code> to control it). <code>NULL</code> if unknown</li>
+<li class=""><code>completed_at</code>: The time the rebalance reached a final status, rendered in the session time zone (set <code>table.local-time-zone</code> to control it). <code>NULL</code> while the rebalance is still in progress</li>
 </ul>
-<p>If no rebalance is found, returns empty line.</p>
+<p>If no rebalance has run, returns no rows.</p>
 <p><strong>Example:</strong></p>
 <div class="language-sql codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#0A0F1C;--prism-background-color:#F8FAFC"><div class="codeBlockTitle_OeMC">Flink SQL</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sql codeBlock_bY9V thin-scrollbar" style="color:#0A0F1C;background-color:#F8FAFC"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#0A0F1C"><span class="token comment" style="color:#64748B;font-style:italic">-- Use the Fluss catalog (replace &#x27;fluss_catalog&#x27; with your catalog name if different)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token keyword" style="color:#194670">USE</span><span class="token plain"> fluss_catalog</span><span class="token punctuation" style="color:#475569">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token comment" style="color:#64748B;font-style:italic">-- List the most recent rebalance progress</span><span class="token plain"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token keyword" style="color:#194670">CALL</span><span class="token plain"> sys</span><span class="token punctuation" style="color:#475569">.</span><span class="token plain">list_rebalance</span><span class="token punctuation" style="color:#475569">(</span><span class="token punctuation" style="color:#475569">)</span><span class="token punctuation" style="color:#475569">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token comment" style="color:#64748B;font-style:italic">-- List a specific rebalance progress by ID</span><span class="token plain"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token keyword" style="color:#194670">CALL</span><span class="token plain"> sys</span><span class="token punctuation" style="color:#475569">.</span><span class="token plain">list_rebalance</span><span class="token punctuation" style="color:#475569">(</span><span class="token string" style="color:#0E7C66">&#x27;rebalance-12345&#x27;</span><span class="token punctuation" style="color:#475569">)</span><span class="token punctuation" style="color:#475569">;</span><br></div></code></pre></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cancel_rebalance">cancel_rebalance<a href="#cancel_rebalance" class="hash-link" aria-label="Direct link to cancel_rebalance" title="Direct link to cancel_rebalance" translate="no">​</a></h3>

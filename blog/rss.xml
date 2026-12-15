@@ -705,7 +705,7 @@ The shift extends beyond the location of state. The platform exposes an identifi
             <guid>https://fluss.apache.org/blog/fluss-tiering-service-deep-dive-part3/</guid>
             <pubDate>Wed, 10 Jun 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[Run lake tiering in production: identify failure modes, avoid deployment pitfalls, and monitor the signals that reveal operational health.]]></description>
-            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="Banner" src="https://fluss.apache.org/assets/images/banner-3a6d399c062866c7afa5b5ac0c7ba8e4.png" width="2000" height="920" class="img_ev3q"></p>
+            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="Banner" src="https://fluss.apache.org/assets/images/banner-d943609521a810eab2acdf3edfd54865.png" width="2000" height="920" class="img_ev3q"></p>
 <p><a class="" href="https://fluss.apache.org/blog/fluss-tiering-service-deep-dive-part1/">Part 1</a> and <a class="" href="https://fluss.apache.org/blog/fluss-tiering-service-deep-dive-part2/">Part 2</a> built up everything you need to know about how tiering behaves: the mental model, the dials, the queue dynamics, the scale-out story. This part is about what to do with all of that. What breaks at runtime, and which of those failures self-heal versus need operator action. The design mistakes that look fine on day one but come back to bite you on day two. And the operator's daily view: which five numbers tell you whether tiering is healthy on a Tuesday afternoon, where each one comes from, and why two of them can only come from your Flink-side dashboards.</p>
 <p><strong>Tiering Service Deep Dive, 3-parts:</strong></p>
 <ul>
@@ -834,7 +834,7 @@ It's worth knowing which metrics matter.</p>
             <guid>https://fluss.apache.org/blog/fluss-tiering-service-deep-dive-part2/</guid>
             <pubDate>Tue, 09 Jun 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[Tune lake tiering with a practical guide to parallelism, table types, freshness, multi-table scheduling, and scaling out tiering jobs.]]></description>
-            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="Banner" src="https://fluss.apache.org/assets/images/banner-8f9745d03b6ae8bcc5c4e4093bcad6b4.png" width="2000" height="920" class="img_ev3q"></p>
+            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="Banner" src="https://fluss.apache.org/assets/images/banner-5e73baf932748df11f7776e138bd4916.png" width="2000" height="920" class="img_ev3q"></p>
 <p><a class="" href="https://fluss.apache.org/blog/fluss-tiering-service-deep-dive-part1/">Part 1</a> built the mental model. What tiering is, who does what, how the round runs end-to-end.</p>
 <p>This part adds the dials. Buckets and splits determine how a round parallelizes.
 Log and PK tables behave so differently on round one that the difference deserves its own treatment.
@@ -1048,7 +1048,7 @@ Everything you've read so far has been about how the system behaves. <a class=""
             <guid>https://fluss.apache.org/blog/fluss-tiering-service-deep-dive-part1/</guid>
             <pubDate>Thu, 04 Jun 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[Follow a lake-tiering round from its timer to the committed snapshot, and understand the processes and table states that make it work.]]></description>
-            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="Banner" src="https://fluss.apache.org/assets/images/banner-4b7a40d9cdf44ee8b36656a9672af93c.png" width="2000" height="920" class="img_ev3q"></p>
+            <content:encoded><![CDATA[<p><img decoding="async" loading="lazy" alt="Banner" src="https://fluss.apache.org/assets/images/banner-5befa53b6ed8d2af0e8ea664efe3e5e1.png" width="2000" height="920" class="img_ev3q"></p>
 <p>If you're new to Fluss, the lake-tiering story is one of those topics where every explanation seems to assume you already know how it works.
 This three-part walkthrough aims to bring some clarity to the confusing parts of the system, and to help you understand how it works in practice.</p>
 <p><strong>Part 1</strong> builds the mental model from scratch and by the end of it you'll be able to describe, step by step, what happens between the moment a tiering timer fires and the moment a lake snapshot is committed.</p>

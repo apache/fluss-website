@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Open-source columnar streaming storage with sub-second freshness, primary-key tables, Flink integration, and native tiering to Iceberg and Paimon.">
 <meta name="theme-color" content="#102856">
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="40ccde97-65ed-46d8-81f2-fe8a8a31f9d9" data-project-name="Apache Fluss" data-project-color="#06b6d4" data-project-logo="/img/logo/svg/colored_logo_notext.svg" data-modal-title="Ask Apache Fluss AI" data-modal-image="/img/logo/svg/colored_logo_notext.svg" data-modal-disclaimer="This is a custom LLM with access to the [Apache Fluss documentation](https://fluss.apache.org/docs/). Answers may be inaccurate — always verify against the official docs." data-button-hide="true" data-modal-override-open-selector="#navbar-ask-ai-btn" data-consent-required="true" data-user-analytics-cookie-enabled="false"></script><link rel="stylesheet" href="/assets/css/styles.1448fd84.css">
-<script src="/assets/js/runtime~main.773982bb.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.8d0894f3.js" defer="defer"></script>
 <script src="/assets/js/main.b15f9ee1.js" defer="defer"></script>
 </head>
 <body>
@@ -282,10 +282,11 @@ close deliver ready callbacks in submission order on the consumer thread. A succ
 <code>CommitSync()</code> delivers all earlier callbacks on that scanner before returning.
 Check each callback for its own result.</p>
 <p>If <code>OffsetCommitResult::Ok()</code> is false, inspect <code>result</code> and <code>outcome_unknown</code> for the request and each bucket.
-After a possibly late write, the scanner accepts a higher offset for that bucket or the same
-offset and metadata (<code>std::nullopt</code> differs from an empty string). An unsafe rewind sets
-<code>needs_recovery</code>: this request was not sent. A late write may cause replay even after a higher
-commit succeeds. Different scanners and processes are not fenced.</p>
+Metadata distinguishes <code>std::nullopt</code> from an empty string.</p>
+<p>The scanner accepts lower offsets and changes to metadata at the same offset. Even after a
+successful retry, a delayed earlier request can overwrite a later commit. On restart, this
+can replay records or skip records you intended to read again after a rewind.
+Different scanners and processes are not fenced.</p>
 <p>For an expired position, see <a class="" href="/docs/next/apis/cpp/error-handling/#recovering-a-consumer-group-from-an-expired-log-position">Recovering a consumer group</a>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="automatic-commits-and-offset-management">Automatic commits and offset management<a href="#automatic-commits-and-offset-management" class="hash-link" aria-label="Direct link to Automatic commits and offset management" title="Direct link to Automatic commits and offset management" translate="no">​</a></h3>
 <p>C++ scanners use manual commits by default. Set <code>ConsumerOffsetOptions::auto_commit_enabled</code>

@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Open-source columnar streaming storage with sub-second freshness, primary-key tables, Flink integration, and native tiering to Iceberg and Paimon.">
 <meta name="theme-color" content="#102856">
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="40ccde97-65ed-46d8-81f2-fe8a8a31f9d9" data-project-name="Apache Fluss" data-project-color="#06b6d4" data-project-logo="/img/logo/svg/colored_logo_notext.svg" data-modal-title="Ask Apache Fluss AI" data-modal-image="/img/logo/svg/colored_logo_notext.svg" data-modal-disclaimer="This is a custom LLM with access to the [Apache Fluss documentation](https://fluss.apache.org/docs/). Answers may be inaccurate — always verify against the official docs." data-button-hide="true" data-modal-override-open-selector="#navbar-ask-ai-btn" data-consent-required="true" data-user-analytics-cookie-enabled="false"></script><link rel="stylesheet" href="/assets/css/styles.1448fd84.css">
-<script src="/assets/js/runtime~main.773982bb.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.8d0894f3.js" defer="defer"></script>
 <script src="/assets/js/main.b15f9ee1.js" defer="defer"></script>
 </head>
 <body>
@@ -105,12 +105,9 @@ offsets and metadata within the operation deadline. If any bucket fails, sync co
 do not retry successful buckets just because another failed. A rejection means the write is known
 not to have applied. If a dispatched attempt may have applied, the result can be unknown even if a
 retry was rejected.</p>
-<p>If a write may still arrive, the same scanner can commit a higher offset for that bucket or repeat
-the same offset and metadata. A batch that goes below the highest potentially late offset or changes
-its metadata at that offset fails with <code>NeedsRecovery</code>, even after a seek. Other buckets can still
-be committed separately. A late write can overwrite a higher acknowledged offset, so recovery may
-replay records. Neither reading the stored offset nor creating a new scanner fences that write:
-settle outstanding writes before intentionally rewinding.</p>
+<p>The scanner accepts lower offsets and changes to metadata at the same offset. Even after a
+successful retry, a delayed earlier request can overwrite a later commit. On restart, this
+can replay records or skip records you intended to read again after a rewind.</p>
 <p>Process each batch before committing. A crash between processing and commit can replay that
 batch, so downstream effects must tolerate replay.</p>
 <p>A successful synchronous commit delivers earlier async callbacks on this scanner before
@@ -132,7 +129,7 @@ that has fallen behind log retention.</p>
 <code>auto_commit_enabled = false</code> for manual commits. When enabled, the interval must be positive.
 Once it has elapsed, the next poll enqueues the current positions, including explicit seeks. Process the whole previous result before
 polling again. There is no timer writing offsets while the application is processing a batch.
-Poll does not wait for a periodic commit. Failures are logged. After an unknown outcome, the same per-bucket rewind rules apply as for explicit commits.</p>
+Poll does not wait for a periodic commit. Failures are logged.</p>
 <p>For shutdown, finish processing the last result, use <code>commit_sync().await?</code> to confirm the final positions, then call <code>scanner.close().await?</code>. Close submits a periodic commit only if due and waits up to the group timeout for outstanding commits. Drop alone does not commit. Applications
 that dispatch work to another thread should use explicit commits after that work completes.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="managing-saved-offsets">Managing saved offsets<a href="#managing-saved-offsets" class="hash-link" aria-label="Direct link to Managing saved offsets" title="Direct link to Managing saved offsets" translate="no">​</a></h3>
@@ -230,7 +227,7 @@ close, and lookups left unfinished when the close times out fail with <code>Erro
 <table><thead><tr><th>Method</th><th>Description</th></tr></thead><tbody><tr><td><code>fn builder() -&gt; SchemaBuilder</code></td><td>Create a schema builder</td></tr><tr><td><code>fn columns(&amp;self) -&gt; &amp;[Column]</code></td><td>Get all columns</td></tr><tr><td><code>fn primary_key(&amp;self) -&gt; Option&lt;&amp;PrimaryKey&gt;</code></td><td>Get primary key (None if no primary key)</td></tr><tr><td><code>fn auto_increment_col_names(&amp;self) -&gt; &amp;Vec&lt;String&gt;</code></td><td>Get the auto-increment column names, if any.</td></tr><tr><td><code>fn column_names(&amp;self) -&gt; Vec&lt;&amp;str&gt;</code></td><td>Get all column names</td></tr><tr><td><code>fn primary_key_indexes(&amp;self) -&gt; Vec&lt;usize&gt;</code></td><td>Get primary key column indices</td></tr></tbody></table>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="schemabuilder"><code>SchemaBuilder</code><a href="#schemabuilder" class="hash-link" aria-label="Direct link to schemabuilder" title="Direct link to schemabuilder" translate="no">​</a></h2>
 <table><thead><tr><th>Method</th><th>Description</th></tr></thead><tbody><tr><td><code>fn column(name: &amp;str, data_type: DataType) -&gt; Self</code></td><td>Add a column</td></tr><tr><td><code>fn primary_key&lt;I, S&gt;(self, column_names: I) -&gt; Result&lt;Self&gt; where I: IntoIterator&lt;Item = S&gt;, S: Into&lt;String&gt;</code></td><td>Set primary key columns</td></tr><tr><td><code>fn enable_auto_increment(self, column_name: impl Into&lt;String&gt;) -&gt; Result&lt;Self&gt;</code></td><td>Generate values for one non-key <code>INT</code> or <code>BIGINT</code> column. See <a class="" href="/docs/next/apis/rust/example/primary-key-tables/#using-auto-increment-columns">Auto-increment columns</a>.</td></tr><tr><td><code>fn build() -&gt; Result&lt;Schema&gt;</code></td><td>Build the schema</td></tr></tbody></table>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="schemainfo"><code>SchemaInfo</code><a href="#schemainfo" class="hash-link" aria-label="Direct link to schemainfo" title="Direct link to schemainfo" translate="no">​</a></h2>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="schemainfo"><code>SchemaInfo</code><a href="#schemainfo" class="hash-link" aria-label="Direct link to schemainfo" title="Direct link to schemainfo" translate="no">  ​</a></h2>
 <p>A schema together with its server-assigned version id. Returned by <a href="#flussadmin" class=""><code>FlussAdmin::get_table_schema</code></a>.</p>
 <table><thead><tr><th>Method</th><th>Description</th></tr></thead><tbody><tr><td><code>fn new(schema: Schema, schema_id: i32) -&gt; Self</code></td><td>Construct from a schema and id</td></tr><tr><td><code>fn schema(&amp;self) -&gt; &amp;Schema</code></td><td>Borrow the schema</td></tr><tr><td><code>fn schema_id(&amp;self) -&gt; i32</code></td><td>Get the server-assigned schema id</td></tr><tr><td><code>fn into_parts(self) -&gt; (Schema, i32)</code></td><td>Consume and return <code>(schema, schema_id)</code></td></tr></tbody></table>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="tabledescriptor"><code>TableDescriptor</code><a href="#tabledescriptor" class="hash-link" aria-label="Direct link to tabledescriptor" title="Direct link to tabledescriptor" translate="no">​</a></h2>

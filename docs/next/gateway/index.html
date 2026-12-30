@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Open-source columnar streaming storage with sub-second freshness, primary-key tables, Flink integration, and native tiering to Iceberg and Paimon.">
 <meta name="theme-color" content="#102856">
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="40ccde97-65ed-46d8-81f2-fe8a8a31f9d9" data-project-name="Apache Fluss" data-project-color="#06b6d4" data-project-logo="/img/logo/svg/colored_logo_notext.svg" data-modal-title="Ask Apache Fluss AI" data-modal-image="/img/logo/svg/colored_logo_notext.svg" data-modal-disclaimer="This is a custom LLM with access to the [Apache Fluss documentation](https://fluss.apache.org/docs/). Answers may be inaccurate — always verify against the official docs." data-button-hide="true" data-modal-override-open-selector="#navbar-ask-ai-btn" data-consent-required="true" data-user-analytics-cookie-enabled="false"></script><link rel="stylesheet" href="/assets/css/styles.1448fd84.css">
-<script src="/assets/js/runtime~main.17849d04.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.69820f7d.js" defer="defer"></script>
 <script src="/assets/js/main.29927af2.js" defer="defer"></script>
 </head>
 <body>
@@ -46,8 +46,8 @@ To run the Gateway as a binary distribution or container, see
 <a class="" href="/docs/next/install-deploy/deploying-gateway/">Deploying Fluss Gateway</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="capabilities-and-limitations">Capabilities and limitations<a href="#capabilities-and-limitations" class="hash-link" aria-label="Direct link to Capabilities and limitations" title="Direct link to Capabilities and limitations" translate="no">​</a></h2>
 <table><thead><tr><th>Area</th><th>Operations</th></tr></thead><tbody><tr><td>Service</td><td>Health, readiness, cluster discovery, and OpenAPI 3.1</td></tr><tr><td>Metadata</td><td>List databases, tables, and partitions; describe tables</td></tr><tr><td>Database DDL</td><td>Create and drop databases</td></tr><tr><td>Table DDL</td><td>Create, validate, alter, and drop tables</td></tr><tr><td>Partition DDL</td><td>Add and drop partitions</td></tr><tr><td>Records</td><td>Batch append, upsert, partial update, and delete</td></tr></tbody></table>
-<p>The 1.0 preview does not support HTTP caller authentication, end-user identity
-propagation, primary-key or prefix lookup, log scans, or other record reads.</p>
+<p>The Gateway does not support primary-key or prefix lookup, log scans, or
+other record reads.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="before-you-start">Before you start<a href="#before-you-start" class="hash-link" aria-label="Direct link to Before you start" title="Direct link to Before you start" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="configuration">Configuration<a href="#configuration" class="hash-link" aria-label="Direct link to Configuration" title="Direct link to Configuration" translate="no">​</a></h3>
 <p>Configure <code>gateway.cluster.&lt;id&gt;.bootstrap.servers</code> for each Fluss cluster. The
@@ -60,16 +60,60 @@ double underscores between segments. For example,
 <p>See <a href="https://github.com/apache/fluss/blob/main/fluss-gateway/conf/gateway.yaml" target="_blank" rel="noopener noreferrer" class=""><code>conf/gateway.yaml</code></a>
 for all settings and defaults.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="security">Security<a href="#security" class="hash-link" aria-label="Direct link to Security" title="Direct link to Security" translate="no">​</a></h3>
-<p>The 1.0 preview implements only <code>trust</code> mode: the REST listener does not
-authenticate callers or terminate TLS. <code>password</code>, <code>token</code>, and
-<code>trusted-header</code> are reserved values and do not protect requests.</p>
-<p>Deploy the Gateway behind an authenticated ingress that terminates TLS. The
-container listens on <code>0.0.0.0</code>; restrict access to both the REST and Prometheus
-ports with network controls.</p>
-<p>The Gateway uses one shared service connection per Fluss cluster. With
-SASL/PLAIN, Fluss authorizes every request as the configured service account;
-the HTTP caller identity is not forwarded. Grant the service account only the
-required permissions and keep its credentials out of images and source control.</p>
+<p>The default <code>trust</code> mode admits requests anonymously when the <code>Authorization</code>
+header is absent or a valid Basic header has an empty username. Any supplied
+username, including <code>anonymous</code>, is an unverified name in this mode.
+Other schemes (including Bearer), malformed credentials and
+duplicate <code>Authorization</code> headers return HTTP 401. Use <code>trust</code> only on a
+trusted network.</p>
+<p>To require HTTP Basic on all <code>/v1</code> endpoints, including OpenAPI and cluster
+discovery, configure <code>gateway.yaml</code> as follows.</p>
+<div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#0A0F1C;--prism-background-color:#F8FAFC"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#0A0F1C;background-color:#F8FAFC"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#0A0F1C"><span class="token key atrule" style="color:#194670">gateway.security.authentication</span><span class="token punctuation" style="color:#475569">:</span><span class="token plain"> password</span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token key atrule" style="color:#194670">gateway.security.users</span><span class="token punctuation" style="color:#475569">:</span><span class="token plain"> </span><span class="token string" style="color:#0E7C66">&#x27;alice:bcrypt:&lt;bcrypt-hash&gt;,bob:bcrypt:&lt;bcrypt-hash&gt;&#x27;</span><br></div></code></pre></div></div>
+<p>Replace the placeholders with bcrypt hashes (cost 4–14, passwords up to
+72 bytes). The built-in table accepts up to 1,024 comma-separated entries.
+For local testing it also accepts <code>username:password</code>. Keep credentials in a
+mounted secret or inject <code>FLUSS_GATEWAY__SECURITY__USERS</code>.</p>
+<p>Use <code>curl --user alice http://127.0.0.1:8080/v1/clusters</code> to enter the password
+at the prompt. Missing or invalid credentials return HTTP 401 with a Basic
+challenge. Health, readiness, and the separate metrics listener remain public.</p>
+<p>Custom distributions <a href="https://github.com/apache/fluss/blob/main/fluss-gateway/README.md#custom-http-authenticators" target="_blank" rel="noopener noreferrer" class="">register an <code>Authenticator</code> and its HTTP scheme</a>.
+Set <code>gateway.security.authentication</code> to the name declared by the plugin
+(<code>Authenticator::NAME</code>) and omit <code>gateway.security.users</code>. Registration alone
+leaves the default <code>trust</code> mode in effect.</p>
+<p>At DEBUG level, Gateway access logs include the request ID, verified <code>caller</code>
+and any distinct <code>mapped_user</code>. Requests in <code>trust</code> mode and requests that fail
+authentication omit the caller.</p>
+<p>The Gateway serves HTTP and logs a warning when it listens on a non-loopback
+address. Terminate TLS at the ingress and protect the hop to the Gateway.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="forwarding-the-verified-user-to-fluss">Forwarding the verified user to Fluss<a href="#forwarding-the-verified-user-to-fluss" class="hash-link" aria-label="Direct link to Forwarding the verified user to Fluss" title="Direct link to Forwarding the verified user to Fluss" translate="no">​</a></h4>
+<p>By default, <code>service</code> mode shares one connection per cluster. To apply Fluss
+ACLs to the verified caller for metadata, DDL, and writes, enable <code>password</code>
+or a registered authenticator and configure the cluster for
+<a class="" href="/docs/next/security/authentication/#impersonation">impersonation</a>.</p>
+<div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#0A0F1C;--prism-background-color:#F8FAFC"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-yaml codeBlock_bY9V thin-scrollbar" style="color:#0A0F1C;background-color:#F8FAFC"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#0A0F1C"><span class="token key atrule" style="color:#194670">gateway.cluster.default.connection.security.protocol</span><span class="token punctuation" style="color:#475569">:</span><span class="token plain"> sasl</span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token key atrule" style="color:#194670">gateway.cluster.default.connection.service.account</span><span class="token punctuation" style="color:#475569">:</span><span class="token plain"> gateway</span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token key atrule" style="color:#194670">gateway.cluster.default.connection.service.secret</span><span class="token punctuation" style="color:#475569">:</span><span class="token plain"> &lt;service</span><span class="token punctuation" style="color:#475569">-</span><span class="token plain">secret</span><span class="token punctuation" style="color:#475569">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#0A0F1C"><span class="token plain"></span><span class="token key atrule" style="color:#194670">gateway.cluster.default.connection.identity-mode</span><span class="token punctuation" style="color:#475569">:</span><span class="token plain"> user</span><br></div></code></pre></div></div>
+<p>Grant <code>gateway</code> permission to act as the target users on the Fluss listener
+and assign the required ACLs to those users. The Gateway authenticates to
+Fluss with its service credentials and sends the verified Fluss user name as
+the SASL authorization ID. It rejects the service account itself as a target
+and never falls back to that account. Fluss forbids impersonating a super
+user even with an explicit proxy grant. A failed SASL handshake, including
+a missing proxy grant, returns HTTP 500 (<code>backend</code>) in either mode.</p>
+<p>When Fluss denies an operation, the response depends on whose ACLs apply.</p>
+<table><thead><tr><th>Identity mode</th><th>Request failure</th><th>Failed write entry</th><th>Account to check</th></tr></thead><tbody><tr><td><code>service</code></td><td>500 <code>backend</code></td><td><code>backend</code></td><td>Gateway service account (<code>ANONYMOUS</code> for plaintext)</td></tr><tr><td><code>user</code></td><td>403 <code>unauthorized</code></td><td><code>unauthorized</code></td><td>Impersonated Fluss user</td></tr></tbody></table>
+<p>The Gateway logs request-level ACL denials with the effective <code>fluss_user</code>
+at ERROR in <code>service</code> mode and DEBUG in <code>user</code> mode.</p>
+<p>Fluss uses <code>User:ANONYMOUS</code> for plaintext connections. If a verified caller&#x27;s
+name matches that principal under <code>security.acl.principal.ignore-case</code>, map
+the caller to a distinct Fluss user to keep their ACLs separate.</p>
+<p>In <code>user</code> mode, each Gateway instance caches one connection per logical cluster
+and verified Fluss user. Callers mapped to the same user share its permissions
+and connection. Cached connections and pending dials count toward <code>connection.max</code>
+(default 128 per cluster). The Gateway checks for idle connections every
+30 seconds and when a new user needs a slot in a full cache. A connection
+is eligible for removal when no request holds it and its last acquisition
+was at least <code>connection.idle-timeout</code> ago (default 10 minutes). Removed
+connections drain in the background. If no slot is available, the new user
+receives HTTP 429.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="health-checks">Health checks<a href="#health-checks" class="hash-link" aria-label="Direct link to Health checks" title="Direct link to Health checks" translate="no">​</a></h3>
 <p><code>GET /health</code> reports process liveness. <code>GET /ready</code> reports whether the Gateway
 accepts requests; it does not check Fluss connectivity. If Fluss is unavailable,
@@ -114,7 +158,8 @@ columns outside the list are preserved:</p>
 <li class="">Each entry must contain exactly one of <code>append</code>, <code>upsert</code>, or <code>delete</code>.</li>
 <li class="">The entry <code>id</code> must be unique within a request. It correlates outcomes but is
 not an idempotency key across requests.</li>
-<li class="">HTTP 200 can contain partial failures. Check both <code>successes</code> and <code>failures</code>.</li>
+<li class="">HTTP 200 can contain failed entries, even when all writes were denied.
+Check both <code>successes</code> and <code>failures</code>.</li>
 <li class="">A schema validation error rejects the whole batch with HTTP 400 before any
 row is submitted.</li>
 <li class="">Delivery is at least once from the caller&#x27;s perspective. Retrying can

@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="Open-source columnar streaming storage with sub-second freshness, primary-key tables, Flink integration, and native tiering to Iceberg and Paimon.">
 <meta name="theme-color" content="#102856">
 <script src="https://widget.kapa.ai/kapa-widget.bundle.js" async data-website-id="40ccde97-65ed-46d8-81f2-fe8a8a31f9d9" data-project-name="Apache Fluss" data-project-color="#06b6d4" data-project-logo="/img/logo/svg/colored_logo_notext.svg" data-modal-title="Ask Apache Fluss AI" data-modal-image="/img/logo/svg/colored_logo_notext.svg" data-modal-disclaimer="This is a custom LLM with access to the [Apache Fluss documentation](https://fluss.apache.org/docs/). Answers may be inaccurate — always verify against the official docs." data-button-hide="true" data-modal-override-open-selector="#navbar-ask-ai-btn" data-consent-required="true" data-user-analytics-cookie-enabled="false"></script><link rel="stylesheet" href="/assets/css/styles.1448fd84.css">
-<script src="/assets/js/runtime~main.17849d04.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.69820f7d.js" defer="defer"></script>
 <script src="/assets/js/main.29927af2.js" defer="defer"></script>
 </head>
 <body>
@@ -183,10 +183,9 @@ Service does run on Flink, but as shared infrastructure serving all
 lake-enabled Fluss tables, not as code the application owns or operates.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="preview-limitations">Preview limitations<a href="#preview-limitations" class="hash-link" aria-label="Direct link to Preview limitations" title="Direct link to Preview limitations" translate="no">​</a></h2>
 <ul>
-<li class="">The Gateway&#x27;s 1.0 preview only implements <code>trust</code> mode security — it does
-not authenticate callers or terminate TLS. Don&#x27;t expose <code>$GATEWAY_URL</code>
-directly in production; put it behind an authenticated, TLS-terminating
-ingress.</li>
+<li class="">This example uses anonymous <code>trust</code> mode. For production, configure
+<a class="" href="/docs/next/gateway/#security">HTTP authentication</a> and terminate TLS
+at the ingress.</li>
 <li class="">The Gateway does not support record reads, primary-key/prefix lookups, or
 log scans — this is why the guide reads back through Flink SQL.</li>
 <li class="">HTTP 200 from a write request can still contain partial failures; always
